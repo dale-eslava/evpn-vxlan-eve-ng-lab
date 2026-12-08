@@ -1,0 +1,109 @@
+CUSTOMER-2#show run
+Building configuration...
+
+Current configuration : 1392 bytes
+!
+! Last configuration change at 06:57:08 UTC Tue Dec 8 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+service compress-config
+!
+hostname CUSTOMER-2
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip cef
+no ipv6 cef
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+!
+vlan 3030
+ name CUSTOMER-2
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback1
+ ip address 200.10.10.1 255.255.255.255
+!
+interface Loopback2
+ ip address 200.20.20.1 255.255.255.255
+!
+interface Loopback3
+ ip address 200.30.30.1 255.255.255.255
+!
+interface Ethernet0/0
+ switchport access vlan 3030
+ switchport mode access
+!
+interface Ethernet0/1
+!
+interface Ethernet0/2
+!
+interface Ethernet0/3
+!
+interface Vlan3030
+ ip address 172.16.200.2 255.255.255.252
+!
+router bgp 3030
+ bgp log-neighbor-changes
+ network 200.10.10.1 mask 255.255.255.255
+ network 200.20.20.1 mask 255.255.255.255
+ network 200.30.30.1 mask 255.255.255.255
+ redistribute connected
+ neighbor 172.16.200.1 remote-as 65530
+!
+ip forward-protocol nd
+!
+ip http server
+!
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+!
+!
+!
+!
+control-plane
+!
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+!
+!
+!
+end

@@ -1,0 +1,158 @@
+LEAF-5#show run
+! Command: show running-config
+! device: LEAF-5 (vEOS-lab, EOS-4.33.1.1F)
+!
+! boot system flash:/vEOS-lab.swi
+!
+no aaa root
+!
+no service interface inactive port-id allocation disabled
+!
+transceiver qsfp default-mode 4x10G
+!
+service routing protocols model multi-agent
+!
+logging console notifications
+logging synchronous level critical
+!
+hostname LEAF-5
+!
+spanning-tree mode mstp
+no spanning-tree vlan-id 999
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+vlan 10
+!
+vlan 30
+   name VLAN30
+!
+vlan 999
+   trunk group MLAG-Peer
+!
+vlan 2030
+   name CUSTOMER-1
+!
+vrf instance CUSTOMER_VRF
+!
+interface Port-Channel10
+   switchport mode trunk
+   mlag 10
+!
+interface Port-Channel999
+   switchport mode trunk
+   switchport trunk group MLAG-Peer
+!
+interface Ethernet1
+   no switchport
+   ip address 10.15.15.1/31
+!
+interface Ethernet2
+   no switchport
+   ip address 10.25.25.1/31
+!
+interface Ethernet3
+   channel-group 999 mode active
+!
+interface Ethernet4
+   channel-group 999 mode active
+!
+interface Ethernet5
+!
+interface Ethernet6
+!
+interface Ethernet7
+   channel-group 10 mode active
+!
+interface Ethernet8
+   shutdown
+!
+interface Loopback0
+   ip address 5.5.5.5/32
+!
+interface Loopback1
+   ip address 10.56.56.254/32
+!
+interface Management1
+!
+interface Vlan10
+   vrf CUSTOMER_VRF
+   ip address 192.168.10.3/24
+   ip virtual-router address 192.168.10.254
+!
+interface Vlan30
+   vrf CUSTOMER_VRF
+   ip address 192.168.30.1/24
+   ip virtual-router address 192.168.30.254
+!
+interface Vlan999
+   ip address 10.254.254.2/31
+!
+interface Vxlan1
+   vxlan source-interface Loopback1
+   vxlan udp-port 4789
+   vxlan vlan 10 vni 100010
+   vxlan vlan 2030 vni 102030
+   vxlan vrf CUSTOMER_VRF vni 100001
+!
+ip virtual-router mac-address 00:11:22:dd:ee:ff
+!
+ip routing
+ip routing vrf CUSTOMER_VRF
+!
+mlag configuration
+   domain-id 1
+   local-interface Vlan999
+   peer-address 10.254.254.3
+   peer-link Port-Channel999
+!
+router bgp 65005
+   router-id 5.5.5.5
+   no bgp default ipv4-unicast
+   maximum-paths 2 ecmp 2
+   neighbor EBGP_UNDERLAY_SPINES peer group
+   neighbor EBGP_UNDERLAY_SPINES remote-as 65000
+   neighbor EBGP_UNDERLAY_SPINES bfd
+   neighbor EBGP_UNDERLAY_SPINES bfd interval 1000 min-rx 1000 multiplier 3
+   neighbor IBGP_OVERLAY_SPINES peer group
+   neighbor IBGP_OVERLAY_SPINES remote-as 65530
+   neighbor IBGP_OVERLAY_SPINES local-as 65530 no-prepend replace-as
+   neighbor IBGP_OVERLAY_SPINES update-source Loopback0
+   neighbor IBGP_OVERLAY_SPINES bfd
+   neighbor IBGP_OVERLAY_SPINES bfd interval 1000 min-rx 1000 multiplier 3
+   neighbor IBGP_OVERLAY_SPINES send-community extended
+   neighbor 1.1.1.1 peer group IBGP_OVERLAY_SPINES
+   neighbor 2.2.2.2 peer group IBGP_OVERLAY_SPINES
+   neighbor 10.15.15.0 peer group EBGP_UNDERLAY_SPINES
+   neighbor 10.25.25.0 peer group EBGP_UNDERLAY_SPINES
+   !
+   vlan-aware-bundle CUSTOMER_VRF
+      rd 5.5.5.5:100
+      route-target both 65530:100
+      redistribute learned
+      vlan 10,2030
+   !
+   address-family evpn
+      neighbor IBGP_OVERLAY_SPINES activate
+   !
+   address-family ipv4
+      neighbor EBGP_UNDERLAY_SPINES activate
+      network 5.5.5.5/32
+      network 10.56.56.254/32
+   !
+   vrf CUSTOMER_VRF
+      rd 5.5.5.5:100
+      route-target import evpn 65530:100
+      route-target export evpn 65530:100
+      redistribute connected
+!
+router multicast
+   ipv4
+      software-forwarding kernel
+   !
+   ipv6
+      software-forwarding kernel
+!
+end

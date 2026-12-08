@@ -1,0 +1,107 @@
+SPINE-1#show run
+! Command: show running-config
+! device: SPINE-1 (vEOS-lab, EOS-4.33.1.1F)
+!
+! boot system flash:/vEOS-lab.swi
+!
+no aaa root
+!
+no service interface inactive port-id allocation disabled
+!
+transceiver qsfp default-mode 4x10G
+!
+service routing protocols model multi-agent
+!
+logging console notifications
+logging synchronous level critical
+!
+hostname SPINE-1
+!
+spanning-tree mode mstp
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+interface Ethernet1
+   no switchport
+   ip address 10.13.13.0/31
+!
+interface Ethernet2
+   no switchport
+   ip address 10.14.14.0/31
+!
+interface Ethernet3
+   no switchport
+   ip address 10.15.15.0/31
+!
+interface Ethernet4
+   no switchport
+   ip address 10.16.16.0/31
+!
+interface Ethernet5
+   no switchport
+   ip address 10.100.100.0/31
+!
+interface Ethernet6
+   shutdown
+!
+interface Ethernet7
+   shutdown
+!
+interface Ethernet8
+   shutdown
+!
+interface Loopback0
+   ip address 1.1.1.1/32
+!
+interface Management1
+!
+ip routing
+!
+router bgp 65000
+   router-id 1.1.1.1
+   no bgp default ipv4-unicast
+   maximum-paths 2 ecmp 2
+   neighbor EBGP_UNDERLAY_LEAFS peer group
+   neighbor EBGP_UNDERLAY_LEAFS bfd
+   neighbor EBGP_UNDERLAY_LEAFS bfd interval 1000 min-rx 1000 multiplier 3
+   neighbor IBGP_OVERLAY_LEAFS peer group
+   neighbor IBGP_OVERLAY_LEAFS remote-as 65530
+   neighbor IBGP_OVERLAY_LEAFS local-as 65530 no-prepend replace-as
+   neighbor IBGP_OVERLAY_LEAFS update-source Loopback0
+   neighbor IBGP_OVERLAY_LEAFS bfd
+   neighbor IBGP_OVERLAY_LEAFS bfd interval 1000 min-rx 1000 multiplier 3
+   neighbor IBGP_OVERLAY_LEAFS route-reflector-client
+   neighbor IBGP_OVERLAY_LEAFS send-community extended
+   neighbor 3.3.3.3 peer group IBGP_OVERLAY_LEAFS
+   neighbor 4.4.4.4 peer group IBGP_OVERLAY_LEAFS
+   neighbor 5.5.5.5 peer group IBGP_OVERLAY_LEAFS
+   neighbor 6.6.6.6 peer group IBGP_OVERLAY_LEAFS
+   neighbor 10.10.10.10 peer group IBGP_OVERLAY_LEAFS
+   neighbor 10.13.13.1 peer group EBGP_UNDERLAY_LEAFS
+   neighbor 10.13.13.1 remote-as 65003
+   neighbor 10.14.14.1 peer group EBGP_UNDERLAY_LEAFS
+   neighbor 10.14.14.1 remote-as 65004
+   neighbor 10.15.15.1 peer group EBGP_UNDERLAY_LEAFS
+   neighbor 10.15.15.1 remote-as 65005
+   neighbor 10.16.16.1 peer group EBGP_UNDERLAY_LEAFS
+   neighbor 10.16.16.1 remote-as 65006
+   neighbor 10.100.100.1 peer group EBGP_UNDERLAY_LEAFS
+   neighbor 10.100.100.1 remote-as 65010
+   !
+   address-family evpn
+      neighbor IBGP_OVERLAY_LEAFS activate
+   !
+   address-family ipv4
+      neighbor EBGP_UNDERLAY_LEAFS activate
+      network 1.1.1.1/32
+!
+router multicast
+   ipv4
+      software-forwarding kernel
+   !
+   ipv6
+      software-forwarding kernel
+end
+!
