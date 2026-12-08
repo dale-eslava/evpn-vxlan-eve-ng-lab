@@ -1,20 +1,26 @@
 BGP EVPN-VXLAN Data Center Fabric Lab (EVE-NG)
+
 A working spine-leaf BGP EVPN-VXLAN fabric built on EVE-NG, running on GCP. I built it to put what I'd learned from courses and reading into practice, and I'm sharing it in case it helps someone else who is learning. Everything here is a lab, so feedback and better ideas are very welcome.
 ![Topology](topology.png)
+
 What's in the lab
-2 spines and 4 leaves (two MLAG pairs), plus 1 colo/border leaf
-eBGP IPv4 underlay with BFD and ECMP
-iBGP EVPN overlay with the spines acting as route reflectors
-VXLAN with symmetric IRB: L2VNIs plus one L3VNI in a single VRF
-Anycast gateway (`.254`) on the leaves
-Two customer handoff types on the border leaf: L2-only and L3 with BGP
+1. 2 spines and 4 leaves (two MLAG pairs), plus 1 colo/border leaf
+2. eBGP IPv4 underlay with BFD and ECMP
+3. iBGP EVPN overlay with the spines acting as route reflectors
+4, VXLAN with symmetric IRB: L2VNIs plus one L3VNI in a single VRF
+5. Anycast gateway (`.254`) on the leaves
+6. Two customer handoff types on the border leaf: L2-only and L3 with BGP
+
 Lab environment
 Component	Platform
 Hypervisor	EVE-NG hosted in GCP
 Spines, leaves, colo leaf	Arista vEOS-lab, EOS 4.33.1.1F
 SERVER-1, SERVER-2, CUSTOMER-2	Cisco IOL (IOS 15.2)
 PC-1, PC-2, CUSTOMER-1	VPCS
-Vendor images are licensed and are not included in this repo.
+
+**Vendor images are licensed and are not included in this repo.
+**
+
 Repo layout
 ```
 .
@@ -33,6 +39,7 @@ Repo layout
 │   └── CUSTOMER-2.txt
 └── eve-ng/            (optional: exported lab file)
 ```
+
 Design
 Underlay (eBGP)
 Both spines share AS 65000. Every leaf has its own AS, including the members of each MLAG pair.
